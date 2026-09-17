@@ -661,3 +661,7 @@ The API was tested on 2026-09-17 with the following results:
 - Forced POST with {"force":true} returned HTTP 201 and created report ID 8.
 - Generated artifacts 6.pdf, 7.pdf, and 8.pdf were each verified at 67,593 bytes.
 - The reports table contained the corresponding database records and stored file paths.
+
+## PDF Preview
+
+![Generated PDF report preview](report-preview.png)
