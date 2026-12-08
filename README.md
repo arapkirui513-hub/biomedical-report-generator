@@ -2,6 +2,10 @@
 
 A FastAPI + SQLite + Playwright pipeline that queries synthetic biomedical equipment maintenance data, renders a real A4 PDF report, stores the report artifact, and serves it through an API link.
 
+## PDF Preview
+
+![Generated PDF report preview](report-preview.png)
+
 ## Pipeline
 
 ```text
@@ -10,7 +14,7 @@ Query → Render → Store → Serve
 
 ## Stack
 
-- Python 3.14
+- Python 3.14 (tested version)
 - FastAPI
 - SQLite
 - Playwright
@@ -81,7 +85,7 @@ python -m venv .venv
 Install dependencies:
 
 ```powershell
-pip install fastapi uvicorn playwright pydantic
+pip install -r requirements.txt
 ```
 
 ### Playwright browser configuration
@@ -382,15 +386,6 @@ HTTP 200
 Existing report returned
 ```
 
-Verified behavior:
-
-```text
-POST /reports
-→ HTTP 200
-→ existing report ID 6
-→ /reports/6/file
-```
-
 ### Force regeneration
 
 A new report can be explicitly requested with:
@@ -413,15 +408,33 @@ Invoke-RestMethod `
 
 This returns HTTP 201 with a new report ID.
 
-Verified behavior:
+### Verified test runs
+
+The idempotency behaviour was tested in two separate runs.
+
+#### First run
 
 ```text
+POST /reports
+→ HTTP 200
+→ existing report ID 6
+→ /reports/6/file
+
 POST /reports
 {"force":true}
 → HTTP 201
 → new report ID 7
 → /reports/7/file
 ```
+
+#### Second run
+
+The API was tested again on 2026-09-17 with the following results:
+
+- Normal same-day POST returned HTTP 200 and reused report ID 7.
+- Forced POST with {"force":true} returned HTTP 201 and created report ID 8.
+- Generated artifacts 6.pdf, 7.pdf, and 8.pdf were each verified at 67,593 bytes.
+- The reports table contained the corresponding database records and stored file paths.
 
 ---
 
@@ -525,36 +538,7 @@ The PDF file endpoint was also verified successfully.
 
 ## Stage 5 - Idempotency
 
-Normal same-day request:
-
-```text
-POST /reports
-→ HTTP 200
-→ report ID 6
-```
-
-Forced request:
-
-```text
-POST /reports
-{"force":true}
-→ HTTP 201
-→ report ID 7
-```
-
-Final database verification:
-
-```text
-[(6, 'reports\\6.pdf', '2026-09-17'),
- (7, 'reports\\7.pdf', '2026-09-17')]
-```
-
-Both generated PDFs were verified:
-
-```text
-6.pdf    67593 bytes
-7.pdf    67593 bytes
-```
+See [Verified test runs](#verified-test-runs) in the Stage 5 section above for both idempotency test runs.
 
 ---
 
@@ -625,7 +609,7 @@ Generated PDFs and the local SQLite database are runtime artifacts and are not c
 
 The core implementation uses synchronous report generation as required for the main pipeline.
 
-A background-job implementation can be added separately as a stretch enhancement using a job runner such as Inngest.
+A background-job version is available in a separate repository: [healthcare-report-job-queue](https://github.com/arapkirui513-hub/healthcare-report-job-queue) runs this pipeline as Inngest background jobs with retries, idempotency and failure handling.
 
 The current implementation focuses on the verified core pipeline:
 
@@ -649,19 +633,3 @@ Verified stages:
 - Stage 3 - HTML to PDF
 - Stage 4 - Store and serve
 - Stage 5 - Idempotency
-
-Next step:
-
-- Stage 6 - Public GitHub publication and submission evidence
-## Verified Idempotency Results
-
-The API was tested on 2026-09-17 with the following results:
-
-- Normal same-day POST returned HTTP 200 and reused report ID 7.
-- Forced POST with {"force":true} returned HTTP 201 and created report ID 8.
-- Generated artifacts 6.pdf, 7.pdf, and 8.pdf were each verified at 67,593 bytes.
-- The reports table contained the corresponding database records and stored file paths.
-
-## PDF Preview
-
-![Generated PDF report preview](report-preview.png)
