@@ -2,6 +2,8 @@
 
 A FastAPI + SQLite + Playwright pipeline that queries synthetic biomedical equipment maintenance data, renders a real A4 PDF report, stores the report artifact, and serves it through an API link.
 
+> **Predecessor project.** This synchronous pipeline is continued in [healthcare-report-job-queue](https://github.com/arapkirui513-hub/healthcare-report-job-queue), which runs the same report generation as FastAPI + Inngest background jobs with retries, idempotency and failure handling. Start there for the current version.
+
 ## PDF Preview
 
 ![Generated PDF report preview](report-preview.png)
